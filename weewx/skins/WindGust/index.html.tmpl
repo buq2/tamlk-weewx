@@ -108,17 +108,18 @@
         <div class="updated">Päivitetty: $current.dateTime</div>
         
         <div class="label">Puuskat</div>
-        #set $wind_value = $current.windGust.raw
+        #set $wind_value = $span($hour_delta=0.25).windGust.max.raw
+        #set $wind_display = $span($hour_delta=0.25).windGust.max
         #if $wind_value is None
             <div class="current wind-low">N/A</div>
         #else if $wind_value < 5
-            <div class="current wind-low">$current.windGust</div>
+            <div class="current wind-low">$wind_display</div>
         #else if $wind_value < 8
-            <div class="current wind-moderate">$current.windGust</div>
+            <div class="current wind-moderate">$wind_display</div>
         #else if $wind_value < 11
-            <div class="current wind-high">$current.windGust</div>
+            <div class="current wind-high">$wind_display</div>
         #else
-            <div class="current wind-extreme">$current.windGust</div>
+            <div class="current wind-extreme">$wind_display</div>
         #end if
         
         <div class="max-gust">
@@ -127,6 +128,9 @@
             Päivän kovin puuska: $day.windGust.max - $day.windGust.maxtime<br>
             Viikon kovin puuska: $week.windGust.max
         </div>
+        
+        <h2>Edelliset 6h - Puuskat</h2>
+        <img class="chart-image" data-light="sixhourwindgustonly.png" data-dark="sixhourwindgustonly_dark.png" src="sixhourwindgustonly.png" alt="6 Hour Wind Gust Only">
         
         <h2>Edelliset 6h</h2>
         <img class="chart-image" data-light="sixhourwindgust.png" data-dark="sixhourwindgust_dark.png" src="sixhourwindgust.png" alt="6 Hour Wind Gust">
