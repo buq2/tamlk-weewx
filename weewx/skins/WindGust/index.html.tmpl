@@ -4,17 +4,61 @@
     <title>Jämisää</title>
     <meta http-equiv="refresh" content="60">
     <style>
+        :root {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: white;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --shadow: rgba(0,0,0,0.1);
+            --wind-low: #00aa00;
+            --wind-moderate: #ffaa00;
+            --wind-high: #ff6600;
+            --wind-extreme: #ff0000;
+        }
+        
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2a2a2a;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --shadow: rgba(255,255,255,0.1);
+            --wind-low: #00dd00;
+            --wind-moderate: #ffcc00;
+            --wind-high: #ff8800;
+            --wind-extreme: #ff3333;
+        }
+        
         body { 
             font-family: Arial, sans-serif; 
             margin: 20px;
-            background-color: #f5f5f5;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
         .container {
             max-width: 850px;
             margin: 0 auto;
-            background-color: white;
+            background-color: var(--bg-secondary);
             padding: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px var(--shadow);
+            position: relative;
+        }
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: 2px solid var(--text-primary);
+            border-radius: 20px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        .theme-toggle:hover {
+            background-color: var(--text-primary);
+            color: var(--bg-secondary);
         }
         .current { 
             font-size: 72px; 
@@ -24,14 +68,14 @@
         }
         .label { 
             font-size: 24px; 
-            color: #333;
+            color: var(--text-primary);
             text-align: center;
         }
         .max-gust {
             text-align: center;
             margin: 20px 0;
             font-size: 18px;
-            color: #666;
+            color: var(--text-secondary);
         }
         img {
             width: 100%;
@@ -40,25 +84,26 @@
             margin: 20px 0;
         }
         h1, h2 {
-            color: #333;
+            color: var(--text-primary);
             text-align: center;
         }
         .updated {
             text-align: center;
-            color: #666;
+            color: var(--text-secondary);
             font-size: 14px;
             margin-top: 30px;
         }
         
         /* Wind speed color classes */
-        .wind-low { color: #00aa00; }      /* Green: < 5 m/s */
-        .wind-moderate { color: #ffaa00; }  /* Yellow: 5-8 m/s */
-        .wind-high { color: #ff6600; }      /* Orange: 8-11 m/s */
-        .wind-extreme { color: #ff0000; }   /* Red: > 11 m/s */
+        .wind-low { color: var(--wind-low); }
+        .wind-moderate { color: var(--wind-moderate); }
+        .wind-high { color: var(--wind-high); }
+        .wind-extreme { color: var(--wind-extreme); }
     </style>
 </head>
 <body>
     <div class="container">
+        <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
         <h1>Jämisää</h1>
         <div class="updated">Päivitetty: $current.dateTime</div>
         
@@ -78,23 +123,64 @@
         
         <div class="max-gust">
             Keskituuli: $current.windSpeed<br>
+            15 min kovin puuska: $span($hour_delta=0.25).windGust.max<br>
             Päivän kovin puuska: $day.windGust.max - $day.windGust.maxtime<br>
             Viikon kovin puuska: $week.windGust.max
         </div>
         
         <h2>Edelliset 6h</h2>
-        <img src="sixhourwindgust.png" alt="6 Hour Wind Gust">
+        <img class="chart-image" data-light="sixhourwindgust.png" data-dark="sixhourwindgust_dark.png" src="sixhourwindgust.png" alt="6 Hour Wind Gust">
         
         <h2>24h historia</h2>
-        <img src="daywindgust.png" alt="Daily Wind Gust">
+        <img class="chart-image" data-light="daywindgust.png" data-dark="daywindgust_dark.png" src="daywindgust.png" alt="Daily Wind Gust">
         
         <h2>Viikon historia</h2>
-        <img src="weekwindgust.png" alt="Weekly Wind Gust">
+        <img class="chart-image" data-light="weekwindgust.png" data-dark="weekwindgust_dark.png" src="weekwindgust.png" alt="Weekly Wind Gust">
         
         <h2>Kuukauden historia</h2>
-        <img src="monthwindgust.png" alt="Monthly Wind Gust">
+        <img class="chart-image" data-light="monthwindgust.png" data-dark="monthwindgust_dark.png" src="monthwindgust.png" alt="Monthly Wind Gust">
         
         <div class="updated">Updated: $current.dateTime</div>
     </div>
+    
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const button = document.querySelector('.theme-toggle');
+            const currentTheme = html.getAttribute('data-theme');
+            
+            if (currentTheme === 'dark') {
+                html.removeAttribute('data-theme');
+                button.innerHTML = '🌙';
+                localStorage.setItem('theme', 'light');
+                updateImages('light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                button.innerHTML = '☀️';
+                localStorage.setItem('theme', 'dark');
+                updateImages('dark');
+            }
+        }
+        
+        function updateImages(theme) {
+            const images = document.querySelectorAll('.chart-image');
+            images.forEach(img => {
+                const source = theme === 'dark' ? img.dataset.dark : img.dataset.light;
+                img.src = source;
+            });
+        }
+        
+        // Load saved theme on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme');
+            const button = document.querySelector('.theme-toggle');
+            
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                button.innerHTML = '☀️';
+                updateImages('dark');
+            }
+        });
+    </script>
 </body>
 </html>
