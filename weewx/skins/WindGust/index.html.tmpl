@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Jämisää</title>
+    <meta http-equiv="refresh" content="60">
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .current { 
+            font-size: 72px; 
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .label { 
+            font-size: 24px; 
+            color: #333;
+            text-align: center;
+        }
+        .max-gust {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 18px;
+            color: #666;
+        }
+        img {
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            margin: 20px 0;
+        }
+        h1, h2 {
+            color: #333;
+            text-align: center;
+        }
+        .updated {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-top: 30px;
+        }
+        
+        /* Wind speed color classes */
+        .wind-low { color: #00aa00; }      /* Green: < 5 m/s */
+        .wind-moderate { color: #ffaa00; }  /* Yellow: 5-8 m/s */
+        .wind-high { color: #ff6600; }      /* Orange: 8-11 m/s */
+        .wind-extreme { color: #ff0000; }   /* Red: > 11 m/s */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Jämisää</h1>
+        <div class="updated">Päivitetty: $current.dateTime</div>
+        
+        <div class="label">Puuskat</div>
+        #set $wind_value = $current.windGust.raw
+        #if $wind_value is None
+            <div class="current wind-low">N/A</div>
+        #else if $wind_value < 5
+            <div class="current wind-low">$current.windGust</div>
+        #else if $wind_value < 8
+            <div class="current wind-moderate">$current.windGust</div>
+        #else if $wind_value < 11
+            <div class="current wind-high">$current.windGust</div>
+        #else
+            <div class="current wind-extreme">$current.windGust</div>
+        #end if
+        
+        <div class="max-gust">
+            Keskituuli: $current.windSpeed<br>
+            Päivän kovin puuska: $day.windGust.max - $day.windGust.maxtime<br>
+            Viikon kovin puuska: $week.windGust.max
+        </div>
+        
+        <h2>Edelliset 6h</h2>
+        <img src="sixhourwindgust.png" alt="6 Hour Wind Gust">
+        
+        <h2>24h historia</h2>
+        <img src="daywindgust.png" alt="Daily Wind Gust">
+        
+        <h2>Viikon historia</h2>
+        <img src="weekwindgust.png" alt="Weekly Wind Gust">
+        
+        <h2>Kuukauden historia</h2>
+        <img src="monthwindgust.png" alt="Monthly Wind Gust">
+        
+        <div class="updated">Updated: $current.dateTime</div>
+    </div>
+</body>
+</html>
