@@ -85,19 +85,14 @@ class WindPredictor(SearchList):
                     trend = "stable"
                     confidence = 50
                 
-                # Get current wind gust for comparison
-                current_record = db_lookup(data_binding='wx_binding')
-                if current_record and current_record.get('windGust') is not None:
-                    current_gust = current_record['windGust']
+                # Adjust prediction based on recent volatility
+                if len(result) > 3:
+                    recent_values = [y for x, y in result[-3:]]
+                    volatility = max(recent_values) - min(recent_values)
                     
-                    # Adjust prediction based on recent volatility
-                    if len(result) > 3:
-                        recent_values = [y for x, y in result[-3:]]
-                        volatility = max(recent_values) - min(recent_values)
-                        
-                        # If high volatility, reduce confidence
-                        if volatility > 2:  # m/s
-                            confidence = int(confidence * 0.7)
+                    # If high volatility, reduce confidence
+                    if volatility > 2:  # m/s
+                        confidence = int(confidence * 0.7)
                 
             # Create value helpers for template
             if prediction_value is not None:
