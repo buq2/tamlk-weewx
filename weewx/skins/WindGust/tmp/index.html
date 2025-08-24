@@ -109,6 +109,27 @@
         .wind-moderate { color: var(--wind-moderate); }
         .wind-high { color: var(--wind-high); }
         .wind-extreme { color: var(--wind-extreme); }
+        
+        /* Prediction section */
+        .prediction {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: var(--bg-primary);
+            border-radius: 8px;
+            text-align: center;
+        }
+        .prediction h2 {
+            margin-bottom: 15px;
+        }
+        .prediction p {
+            margin: 10px 0;
+            font-size: 18px;
+            color: var(--text-primary);
+        }
+        .prediction .confidence {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
     </style>
 </head>
 <body>
@@ -144,6 +165,17 @@
         
         <h2>Kuukauden historia</h2>
         <img class="chart-image" data-light="monthwindgust.png" data-dark="monthwindgust_dark.png" src="monthwindgust.png" alt="Monthly Wind Gust">
+        
+        <div class="prediction">
+            <h2>Ennuste</h2>
+            <p>Puuskat 30min p&#228;&#228;st&#228;: 1,8m/s
+            ↗ (nouseva)
+            </p>
+            <p class="confidence">
+            Luottamus: 68%
+            (kohtalainen ennuste)
+            </p>
+        </div>
     </div>
     
     <script>
