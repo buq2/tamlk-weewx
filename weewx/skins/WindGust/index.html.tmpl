@@ -71,11 +71,21 @@
             color: var(--text-primary);
             text-align: center;
         }
+        .wind-display-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 60px;
+            margin: 30px 0;
+        }
         .max-gust {
             text-align: center;
-            margin: 20px 0;
+        }
+        .statistics {
+            text-align: left;
             font-size: 18px;
             color: var(--text-secondary);
+            padding-top: 20px;
         }
         img {
             width: 100%;
@@ -107,26 +117,30 @@
         <h1>Jämisää</h1>
         <div class="updated">Päivitetty: $current.dateTime</div>
         
-        <div class="label">Puuskat</div>
-        #set $wind_value = $span($hour_delta=0.25).windGust.max.raw
-        #set $wind_display = $span($hour_delta=0.25).windGust.max
-        #if $wind_value is None
-            <div class="current wind-low">N/A</div>
-        #else if $wind_value < 5
-            <div class="current wind-low">$wind_display</div>
-        #else if $wind_value < 8
-            <div class="current wind-moderate">$wind_display</div>
-        #else if $wind_value < 11
-            <div class="current wind-high">$wind_display</div>
-        #else
-            <div class="current wind-extreme">$wind_display</div>
-        #end if
-        
-        <div class="max-gust">
-            Keskituuli: $current.windSpeed<br>
-            15 min kovin puuska: $span($hour_delta=0.25).windGust.max<br>
-            Päivän kovin puuska: $day.windGust.max - $day.windGust.maxtime<br>
-            Viikon kovin puuska: $week.windGust.max
+        <div class="wind-display-container">
+            <div class="max-gust">
+                <div class="label">Kovin puuska 15min sisällä</div>
+                #set $wind_value = $span($hour_delta=0.25).windGust.max.raw
+                #set $wind_display = $span($hour_delta=0.25).windGust.max
+                #if $wind_value is None
+                    <div class="current wind-low">N/A</div>
+                #else if $wind_value < 5
+                    <div class="current wind-low">$wind_display</div>
+                #else if $wind_value < 8
+                    <div class="current wind-moderate">$wind_display</div>
+                #else if $wind_value < 11
+                    <div class="current wind-high">$wind_display</div>
+                #else
+                    <div class="current wind-extreme">$wind_display</div>
+                #end if
+            </div>
+            
+            <div class="statistics">
+                Keskituuli: $current.windSpeed<br>
+                15 min kovin puuska: $span($hour_delta=0.25).windGust.max<br>
+                Päivän kovin puuska: $day.windGust.max - $day.windGust.maxtime<br>
+                Viikon kovin puuska: $week.windGust.max
+            </div>
         </div>
         
         <h2>Edelliset 6h - Puuskat</h2>
