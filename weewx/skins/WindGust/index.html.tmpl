@@ -114,7 +114,7 @@
 <body>
     <div class="container">
         <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
-        <div class="updated">Päivitetty: $current.dateTime</div>
+        <div class="updated">Päivitetty: $current.dateTime.format("%Y-%m-%d %H:%M")</div>
         
         <div class="wind-display-container">
             <div class="max-gust">
@@ -137,7 +137,7 @@
             <div class="statistics">
                 Keskituuli: $current.windSpeed<br>
                 Viimeisin puuska: $current.windGust<br>
-                Päivän kovin puuska: $day.windGust.max - $day.windGust.maxtime<br>
+                Päivän kovin puuska: $day.windGust.max - $day.windGust.maxtime.format("%H:%M")<br>
                 Viikon kovin puuska: $week.windGust.max
             </div>
         </div>
@@ -156,8 +156,6 @@
         
         <h2>Kuukauden historia</h2>
         <img class="chart-image" data-light="monthwindgust.png" data-dark="monthwindgust_dark.png" src="monthwindgust.png" alt="Monthly Wind Gust">
-        
-        <div class="updated">Updated: $current.dateTime</div>
     </div>
     
     <script>
