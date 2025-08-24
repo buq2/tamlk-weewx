@@ -24,12 +24,12 @@ class WindPredictor(SearchList):
         # Query database for wind gust values in the last 30 minutes
         result = []
         try:
-            # Get interpolated data points every 5 minutes for better regression
-            for minutes_ago in range(30, -5, -5):  # 30, 25, 20, 15, 10, 5, 0 minutes ago
+            # Get data points every minute for better regression
+            for minutes_ago in range(30, -1, -1):  # 30, 29, 28, ... 1, 0 minutes ago
                 query_time = current_time - (minutes_ago * 60)
                 record = db_lookup(data_binding='wx_binding', 
                                  as_of=query_time, 
-                                 max_delta=300)  # Allow 5 minute tolerance
+                                 max_delta=60)  # Allow 1 minute tolerance
                 
                 if record and record.get('windGust') is not None:
                     # Store time offset and wind gust value
